@@ -239,7 +239,7 @@ public final class FastReplace {
     private static @Nullable Replacing replacing(Level level, @Nullable Player player, InteractionHand hand,
                                                  ItemStack stack, BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND || player != null && player.isShiftKeyDown()
-                || !(stack.getItem() instanceof BlockItem item) || Stretches.storedOn(level, stack) != null) {
+                || !(stack.getItem() instanceof BlockItem item) || Stretches.drawnBy(level, player, stack) != null) {
             return null;
         }
         BlockPos aimed = hit.getBlockPos();

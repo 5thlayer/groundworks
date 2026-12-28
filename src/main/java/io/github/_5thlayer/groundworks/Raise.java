@@ -54,9 +54,9 @@ public final class Raise {
         return Placements.isDrawn(stack.getItem()) || Blueprints.pastes(stack);
     }
 
-    /** Whether a stretch is being drawn with the held stack: it stretches, and its start is stored. */
+    /** Whether a stretch is being drawn with the held stack: it stretches, and its start is stored and not paused. */
     private static boolean drawsStretch(Player player, ItemStack stack) {
-        return Stretches.builderOf(stack.getItem()) != null && Stretches.storedOn(player.level(), stack) != null;
+        return Stretches.builderOf(stack.getItem()) != null && Stretches.drawnBy(player.level(), player, stack) != null;
     }
 
     /**

@@ -197,7 +197,7 @@ public final class Rotate {
         @Override
         public boolean turnsAStart() {
             Level level = player.level();
-            return Stretches.storedOn(level, stack) != null
+            return Stretches.drawnBy(level, player, stack) != null
                     || hit != null && Stretches.startAt(level, player, stack, hit) != null;
         }
 

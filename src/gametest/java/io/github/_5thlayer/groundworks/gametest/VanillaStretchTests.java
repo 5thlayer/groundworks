@@ -12,6 +12,7 @@ import io.github._5thlayer.groundworks.PlacementPlan;
 import io.github._5thlayer.groundworks.Placements;
 import io.github._5thlayer.groundworks.Raise;
 import io.github._5thlayer.groundworks.Refusal;
+import io.github._5thlayer.groundworks.StretchToggle;
 import io.github._5thlayer.groundworks.Stretches;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -495,6 +496,7 @@ final class VanillaStretchTests {
 
     private static ListeningPlayer holding(GameTestHelper helper, Block block, int count) {
         ListeningPlayer player = new ListeningPlayer(helper, new BlockPos(0, 1, 0));
+        StretchToggle.set(player, true);
         player.setYRot(Direction.EAST.toYRot());
         player.setYHeadRot(Direction.EAST.toYRot());
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(block, count));

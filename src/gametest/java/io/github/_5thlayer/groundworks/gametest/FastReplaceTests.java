@@ -14,6 +14,7 @@ import io.github._5thlayer.groundworks.Raise;
 import io.github._5thlayer.groundworks.QuarterTurn;
 import io.github._5thlayer.groundworks.Refusal;
 import io.github._5thlayer.groundworks.Rotate;
+import io.github._5thlayer.groundworks.StretchToggle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -414,6 +415,7 @@ final class FastReplaceTests {
     private static void stretchStartStored(GameTestHelper helper) {
         helper.setBlock(AIMED, Blocks.PINK_GLAZED_TERRACOTTA);
         ListeningPlayer player = holding(helper, new ItemStack(GroundworksGameTests.STRETCHES_ARROWS.get(), 16));
+        StretchToggle.set(player, true);
         player.setShiftKeyDown(true);
         player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
                 onTop(helper, new BlockPos(1, 0, 4)));

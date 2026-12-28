@@ -8,6 +8,7 @@ import java.util.function.UnaryOperator;
 
 import io.github._5thlayer.groundworks.PlacementPlan;
 import io.github._5thlayer.groundworks.Placements;
+import io.github._5thlayer.groundworks.StretchToggle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -140,6 +141,7 @@ final class VanillaCompanionTests {
     /** Four doors east from the start: each planned door names its upper half, and the click lays four whole doors. */
     private static void stretchOfDoors(GameTestHelper helper) {
         ListeningPlayer player = holding(helper, Blocks.OAK_DOOR, new BlockPos(0, 1, 0));
+        StretchToggle.set(player, true);
         clickAt(helper, player, START, true);
         BlockPos end = START.east(3);
         PlacementPlan plan = planAt(helper, player, end);

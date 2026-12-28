@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
  *
  * <p>Before one is, while the player sneaks, the start a sneak-click would store is drawn the same
  * way at the aim, with the look turned by Rotate, so the way the stretch will run is seen before it
- * starts.
+ * starts. While the player has the Stretch off, neither is drawn.
  *
  * <p>For an item that stretches only as a Column, the arrow stands on the start's face toward the
  * player instead, pointing up, or down once the height held is lowered, since the column grows that
@@ -48,7 +48,7 @@ final class StretchPreview {
             return;
         }
         SubmitCustomGeometryEvent geometry = event.getGeometry();
-        StoredStretch stored = Stretches.storedOn(event.getLevel(), stack);
+        StoredStretch stored = Stretches.drawnBy(event.getLevel(), event.getPlayer(), stack);
         if (stored == null) {
             StoredStretch started = event.getHitResult() instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                     ? Stretches.startedAt(event.getLevel(), event.getPlayer(), stack, hit)

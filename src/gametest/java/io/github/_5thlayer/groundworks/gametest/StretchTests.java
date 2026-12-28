@@ -17,6 +17,7 @@ import io.github._5thlayer.groundworks.Raise;
 import io.github._5thlayer.groundworks.Refusal;
 import io.github._5thlayer.groundworks.Rotate;
 import io.github._5thlayer.groundworks.StoredStretch;
+import io.github._5thlayer.groundworks.StretchToggle;
 import io.github._5thlayer.groundworks.Stretches;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -633,6 +634,7 @@ final class StretchTests {
 
     private static ListeningPlayer holdingIn(GameTestHelper helper, int hotbarSlot, int count) {
         ListeningPlayer player = new ListeningPlayer(helper, new BlockPos(0, 1, 0));
+        StretchToggle.set(player, true);
         player.getInventory().setSelectedSlot(hotbarSlot);
         player.setYRot(Direction.EAST.toYRot());
         player.setYHeadRot(Direction.EAST.toYRot());

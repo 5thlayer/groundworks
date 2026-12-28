@@ -26,7 +26,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * {@linkplain Dismantles Dismantle} keeps its start on the held stack and answers the clicks, and
  * {@link Rotate} keeps its turn there and {@link Raise} its height, each answering its keys'
  * payload; the {@linkplain Stretches Stretch} keeps the stretch being drawn there and answers the
- * clicks too. The {@linkplain VanillaConsumer vanilla Consumer} makes its statements here, read from
+ * clicks too, for each player whose {@link StretchToggle} is on. The {@linkplain VanillaConsumer vanilla Consumer} makes its statements here, read from
  * a tag and the {@linkplain GroundworksConfig server config}. Every {@linkplain FootprintPartBlock
  * footprint part} forwards its capabilities to its origin from here. The drawing and the keys are {@code
  * client.GroundworksClient}. The game tests hook themselves in from the {@code gametest} source set,
@@ -99,6 +99,7 @@ public final class Groundworks {
         modBus.addListener(RaisePayload::register);
         modBus.addListener(NextChoicePayload::register);
         modBus.addListener(UndoPastePayload::register);
+        modBus.addListener(StretchTogglePayload::register);
         modBus.addListener(Footprint::forwardCapabilities);
         // An event rather than an item's own use: the tools that dismantle, the items that
         // stretch, and the blocks that replace, are no one's in particular.
@@ -118,6 +119,7 @@ public final class Groundworks {
             }
         });
         NeoForge.EVENT_BUS.addListener(Stretches::onBlockDrops);
+        NeoForge.EVENT_BUS.addListener(StretchToggle::onLoggedOut);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PlayerInteractEvent.RightClickItem.class, event -> {
             InteractionResult result = Dismantles.use(event.getEntity(), event.getHand());
             if (result == InteractionResult.PASS) {
