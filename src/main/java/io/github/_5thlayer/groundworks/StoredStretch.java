@@ -20,8 +20,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
 /**
- * A Stretch being drawn, kept on the held stack as {@link Groundworks#STRETCH}: its start in its
- * dimension, at the start's own height, the look stored with it, and each anchor added since, with
+ * A Stretch started and not yet laid, kept on the held stack as {@link Groundworks#STRETCH}, drawn
+ * or {@linkplain StretchToggle paused}: its start in its dimension, at the start's own height, the look stored with it, and each anchor added since, with
  * the rise of the leg that ends there. The rise of the leg being drawn is the stack's
  * {@linkplain Raise height}, kept apart as ever.
  */

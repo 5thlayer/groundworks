@@ -79,7 +79,7 @@ public final class Stretches {
 
     private static final List<LegBuilder> BUILDERS = new CopyOnWriteArrayList<>();
 
-    /** The held stack's stretch being drawn, in any dimension. */
+    /** The stretch stored on the held stack, in any dimension, drawn or paused. */
     private static final HeldValue<StoredStretch> STRETCH = new HeldValue<>(() -> Groundworks.STRETCH.get(), null);
 
     private Stretches() {
@@ -435,8 +435,8 @@ public final class Stretches {
      */
     static InteractionResult use(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-        if (!StretchToggle.isOn(player) || hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || builderOf(held.getItem()) == null
-                || STRETCH.get(held) == null) {
+        if (!StretchToggle.isOn(player) || hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown()
+                || builderOf(held.getItem()) == null || STRETCH.get(held) == null) {
             return InteractionResult.PASS;
         }
         if (!player.level().isClientSide()) {

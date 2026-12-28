@@ -6,7 +6,7 @@ From 0.5.0 each version has two sections: Players, what a player or pack develop
 
 ### Players
 
-- **Breaking**: the **Stretch** is now off until you press **Toggle Stretch**, `N` by default. While it is off, a sneak-click places the block as vanilla does, so sneaking at an edge never starts a stretch; while it is on, the Stretch works as before. It covers everything that stretches: ladders and chains, and other mods' items such as belts and pipes. The key shows "Stretch on" or "Stretch off" above the hotbar, and your choice is remembered on your computer, in `groundworks-client.toml`, across worlds and servers. Switching off pauses a stretch you had started: it is neither drawn nor laid, a sneak-use in the air leaves it alone, and it comes back with its corners when you switch on. (#89)
+- **Breaking**: the **Stretch** is now off until you press **Toggle Stretch**, `N` by default. While it is off, a sneak-click places the block as vanilla does, so sneaking at an edge never starts a stretch; while it is on, the Stretch works as before. It covers everything that stretches: ladders and chains, and other mods' items such as belts and pipes. The key shows "Stretch on" or "Stretch off" above the hotbar, and your choice is remembered on your computer, in `groundworks-client.toml`, across worlds and servers. Switching off pauses a stretch you had started: it is neither drawn nor laid, a sneak-use in the air leaves it alone, and it comes back with its anchors when you switch on. (#89)
 
 ### Consumers
 

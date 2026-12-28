@@ -79,7 +79,7 @@ final class RotatePress {
         QuarterTurn turn();
 
         /**
-         * Whether the turn is a Stretch's start's: one is stored, or a sneak-click here would store
+         * Whether the turn is a Stretch's start's: one is being drawn, or a sneak-click here would store
          * one. Its preview is the stretch's, which the turn leaves alone, so the turn goes unchecked.
          */
         boolean turnsAStart();

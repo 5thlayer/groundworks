@@ -13,7 +13,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
  * Raise and Lower (ADR 0004). A press moves the held stack's next placement one block up or down,
  * wherever a Placement Preview is drawn for it, and the height stays on the stack, as
  * {@link Groundworks#HEIGHT}, until its last item is placed. It is capped by the player's reach in
- * whole blocks, but only by the world's build height once a stretch's start is stored (ADR 0013).
+ * whole blocks, but only by the world's build height while a stretch is being drawn (ADR 0013).
  *
  * <p>Nothing implements a contract to be raised. The position a block placement's context reports
  * is moved by the stack's height, so the plan and the click, which both read that context, move
@@ -37,8 +37,8 @@ public final class Raise {
     }
 
     /**
-     * How far this player may raise or lower the held stack: their reach, but while a stretch's
-     * start is stored, only the world's build height, so a Leg's rise and a {@link Column}'s length
+     * How far this player may raise or lower the held stack: their reach, but while they are
+     * drawing a stretch, only the world's build height, so a Leg's rise and a {@link Column}'s length
      * reach past the player's arm (ADR 0013). The start's own height is set before it is stored, so
      * reach caps it as it caps a single placement's.
      */

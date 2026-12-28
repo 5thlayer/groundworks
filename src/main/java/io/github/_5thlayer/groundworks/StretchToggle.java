@@ -16,7 +16,8 @@ import org.jspecify.annotations.Nullable;
  * until they press its key. The Stretch asks this one question of everything it does, so while it is
  * off no click is a Stretch's, whichever Consumer's item is held, and a stretch already on the stack
  * is paused: left as it is and counted as none. Whether an item stretches doesn't depend on it, so
- * the item's preview, {@link Rotate} and {@link Raise} don't either.
+ * while it is off the item is still previewed, and {@link Rotate} and {@link Raise} still move its
+ * single placements.
  *
  * <p>The player's own computer remembers it, in the client config. The server decides the click, so
  * the client tells it by {@link StretchTogglePayload} on joining and on each press, and it takes a
