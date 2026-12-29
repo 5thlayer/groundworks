@@ -12,7 +12,6 @@ import io.github._5thlayer.groundworks.PlacementPlan;
 import io.github._5thlayer.groundworks.Placements;
 import io.github._5thlayer.groundworks.Raise;
 import io.github._5thlayer.groundworks.Refusal;
-import io.github._5thlayer.groundworks.StretchToggle;
 import io.github._5thlayer.groundworks.Stretches;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -106,7 +105,7 @@ final class StretchReplaceTests {
                 || !sorted(plan.blocks().stream().map(PlacementPlan.Placed::pos).toList()).equals(row)) {
             helper.fail("the plan was " + plan + ", not a replace of the row " + row);
         }
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         expectRow(helper, Blocks.STONE_BRICKS);
         expectHeld(helper, player, HELD - 5);
         expectCount(helper, player, Items.DIRT, 4);
@@ -121,7 +120,7 @@ final class StretchReplaceTests {
         helper.setBlock(above, Blocks.PODZOL);
         ListeningPlayer player = holding(helper, Items.STONE_BRICKS);
         start(helper, player, new BlockPos(1, 0, 2));
-        click(helper, player, new BlockPos(5, 0, 2), false);
+        click(helper, player, new BlockPos(5, 0, 2));
         expectRow(helper, Blocks.STONE_BRICKS);
         expectBlock(helper, above, Blocks.PODZOL);
         expectHeld(helper, player, HELD - 5);
@@ -141,7 +140,7 @@ final class StretchReplaceTests {
                 || plan.blocks().stream().anyMatch(placed -> placed.pos().equals(helper.absolutePos(outsider)))) {
             helper.fail("the plan was " + plan + ", not a detour round the cobblestone");
         }
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         expectBlock(helper, outsider, Blocks.COBBLESTONE);
         expectBlock(helper, WEST_END, Blocks.STONE_BRICKS);
         expectBlock(helper, EAST_END, Blocks.STONE_BRICKS);
@@ -158,7 +157,7 @@ final class StretchReplaceTests {
         if (plan == null || !(plan.refusal() instanceof Refusal.At at) || !at.pos().equals(helper.absolutePos(EAST_END))) {
             helper.fail("the plan was " + plan + ", not refused at the cobblestone");
         }
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         for (int x = 1; x <= 4; x++) {
             expectBlock(helper, new BlockPos(x, 1, 2), Blocks.PODZOL);
         }
@@ -168,7 +167,7 @@ final class StretchReplaceTests {
         helper.succeed();
     }
 
-    /** A sneak-click on the top of the row's west end stores the start in the podzol, not on it. */
+    /** A press at the top of the row's west end stores the start in the podzol, not on it. */
     private static void startLiesIn(GameTestHelper helper) {
         layRow(helper, Blocks.PODZOL);
         ListeningPlayer player = holding(helper, Items.STONE_BRICKS);
@@ -187,7 +186,7 @@ final class StretchReplaceTests {
         ListeningPlayer player = holding(helper, Items.STONE_BRICKS);
         Raise.press(player, false);
         start(helper, player, WEST_END);
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         expectRow(helper, Blocks.PODZOL);
         for (BlockPos pos : row(helper)) {
             if (!helper.getLevel().getBlockState(pos.above()).is(Blocks.STONE_BRICKS)) {
@@ -211,7 +210,7 @@ final class StretchReplaceTests {
                 || plan.blocks().stream().anyMatch(placed -> placed.pos().equals(helper.absolutePos(standing)))) {
             helper.fail("the plan was " + plan + ", drawing the stone bricks already standing");
         }
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         expectRow(helper, Blocks.STONE_BRICKS);
         expectHeld(helper, player, HELD - 4);
         expectCount(helper, player, Items.DIRT, 4);
@@ -236,7 +235,7 @@ final class StretchReplaceTests {
                 || plan.blocks().stream().noneMatch(placed -> placed.pos().equals(helper.absolutePos(snow)))) {
             helper.fail("the plan was " + plan + ", not laying over the snow layer as no replace");
         }
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         expectRow(helper, Blocks.STONE_BRICKS);
         if (!helper.getBlockState(poppy).isAir()) {
             helper.fail("the poppy still stands, as " + helper.getBlockState(poppy), poppy);
@@ -262,7 +261,7 @@ final class StretchReplaceTests {
         helper.setBlock(cane.above(), Blocks.SUGAR_CANE);
         ListeningPlayer player = holding(helper, Items.STONE_BRICKS);
         start(helper, player, WEST_END);
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         expectRow(helper, Blocks.STONE_BRICKS);
         helper.runAfterDelay(5, () -> {
             for (BlockPos pos : List.of(cane, cane.above())) {
@@ -285,7 +284,7 @@ final class StretchReplaceTests {
         helper.setBlock(cocoa, Blocks.COCOA.defaultBlockState().setValue(CocoaBlock.FACING, Direction.NORTH));
         ListeningPlayer player = holding(helper, Items.STONE_BRICKS);
         start(helper, player, WEST_END);
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         expectRow(helper, Blocks.STONE_BRICKS);
         if (!helper.getBlockState(cocoa).isAir()) {
             helper.fail("the cocoa still hangs, as " + helper.getBlockState(cocoa), cocoa);
@@ -306,7 +305,7 @@ final class StretchReplaceTests {
         if (plan == null || plan.refusal() != Refusal.Stretch.NO_ROOM_TO_RETURN) {
             helper.fail("the plan was " + plan + ", not refused for no room to hand back");
         }
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         expectRow(helper, Blocks.PODZOL);
         expectHeld(helper, player, HELD);
         if (!player.heard.contains("message.groundworks.stretch_no_room_to_return")) {
@@ -323,7 +322,7 @@ final class StretchReplaceTests {
         player.fillInventory();
         int dirt = player.getInventory().countItem(Items.DIRT);
         start(helper, player, WEST_END);
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         expectRow(helper, Blocks.STONE_BRICKS);
         expectHeld(helper, player, HELD);
         expectCount(helper, player, Items.DIRT, dirt);
@@ -341,7 +340,7 @@ final class StretchReplaceTests {
                 || plan.blocks().stream().anyMatch(placed -> placed.pos().equals(helper.absolutePos(gold)))) {
             helper.fail("the plan was " + plan + ", going through the gold block");
         }
-        click(helper, player, new BlockPos(5, 0, 2), false);
+        click(helper, player, new BlockPos(5, 0, 2));
         expectBlock(helper, gold, Blocks.GOLD_BLOCK);
         expectCount(helper, player, Items.GOLD_BLOCK, 0);
         helper.succeed();
@@ -364,7 +363,7 @@ final class StretchReplaceTests {
         if (plan == null || plan.isRefused() || !sorted(plan.replaces()).equals(row(helper))) {
             helper.fail("the plan was " + plan + ", not a replace of the quartz row");
         }
-        click(helper, player, EAST_END, false);
+        click(helper, player, EAST_END);
         expectRow(helper, Blocks.QUARTZ_BRICKS);
         expectHeld(helper, player, HELD - 5);
         expectCount(helper, player, Items.QUARTZ_BLOCK, 5);
@@ -385,7 +384,7 @@ final class StretchReplaceTests {
         if (plan == null || plan.isRefused() || plan.replaces().size() != 3) {
             helper.fail("the plan was " + plan + ", not a replace of the column's three podzol");
         }
-        click(helper, player, WEST_END, false);
+        click(helper, player, WEST_END);
         for (int y = 1; y <= 3; y++) {
             expectBlock(helper, new BlockPos(1, y, 2), Blocks.STONE_BRICKS);
         }
@@ -408,7 +407,7 @@ final class StretchReplaceTests {
         for (int press = 0; press < 3; press++) {
             Raise.press(player, false);
         }
-        click(helper, player, WEST_END, false);
+        click(helper, player, WEST_END);
         for (int y = 1; y <= 4; y++) {
             expectBlock(helper, new BlockPos(1, y, 2), Blocks.STONE_BRICKS);
         }
@@ -497,23 +496,25 @@ final class StretchReplaceTests {
     }
 
     private static void start(GameTestHelper helper, ListeningPlayer player, BlockPos aimed) {
-        click(helper, player, aimed, true);
+        pressStretch(helper, player, aimed);
     }
 
     private static @Nullable PlacementPlan plan(GameTestHelper helper, ListeningPlayer player, BlockPos pos) {
         return Placements.planFor(player.level(), player, InteractionHand.MAIN_HAND, player.getMainHandItem(), onTop(helper, pos));
     }
 
-    private static void click(GameTestHelper helper, ListeningPlayer player, BlockPos pos, boolean sneaking) {
-        player.setShiftKeyDown(sneaking);
+    /** Presses the Stretch's key aimed at the top of {@code pos}. */
+    private static void pressStretch(GameTestHelper helper, ListeningPlayer player, BlockPos pos) {
+        Stretches.press(player, onTop(helper, pos));
+    }
+
+    private static void click(GameTestHelper helper, ListeningPlayer player, BlockPos pos) {
         player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
                 onTop(helper, pos));
-        player.setShiftKeyDown(false);
     }
 
     private static ListeningPlayer holding(GameTestHelper helper, Item item) {
         ListeningPlayer player = new ListeningPlayer(helper, new BlockPos(0, 1, 0));
-        StretchToggle.set(player, true);
         player.setYRot(Direction.EAST.toYRot());
         player.setYHeadRot(Direction.EAST.toYRot());
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, HELD));

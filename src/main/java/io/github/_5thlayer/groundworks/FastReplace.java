@@ -64,8 +64,8 @@ import org.jspecify.annotations.Nullable;
  * Placements#optIn opted in}, since the click replaces either way and the preview shows what the
  * click does. A sneak-click places beside instead. An orphan {@linkplain FootprintPartBlock footprint
  * part}, one with no origin standing for it, is no replace whatever its group, and its group's
- * builder is never asked of it. A plain click while a Stretch is being drawn
- * is the stretch's; while one is {@linkplain StretchToggle paused} it replaces. A height held by {@link Raise} doesn't move a replace and stays on the stack.
+ * builder is never asked of it. A plain click while a Stretch's start is stored
+ * is the stretch's. A height held by {@link Raise} doesn't move a replace and stays on the stack.
  * A refusal of the library's own is told by name; any other, the item's own, as that the held
  * block can't replace the aimed one here.
  *
@@ -239,7 +239,7 @@ public final class FastReplace {
     private static @Nullable Replacing replacing(Level level, @Nullable Player player, InteractionHand hand,
                                                  ItemStack stack, BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND || player != null && player.isShiftKeyDown()
-                || !(stack.getItem() instanceof BlockItem item) || Stretches.drawnBy(level, player, stack) != null) {
+                || !(stack.getItem() instanceof BlockItem item) || Stretches.storedOn(level, stack) != null) {
             return null;
         }
         BlockPos aimed = hit.getBlockPos();

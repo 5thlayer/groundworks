@@ -25,7 +25,7 @@ public record RotatePayload(boolean reverse, Optional<BlockHitResult> aimed) imp
     public static final Type<RotatePayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(Groundworks.MOD_ID, "rotate"));
 
-    private static final StreamCodec<FriendlyByteBuf, BlockHitResult> HIT_CODEC =
+    static final StreamCodec<FriendlyByteBuf, BlockHitResult> HIT_CODEC =
             StreamCodec.of(FriendlyByteBuf::writeBlockHitResult, FriendlyByteBuf::readBlockHitResult);
 
     static final StreamCodec<FriendlyByteBuf, RotatePayload> STREAM_CODEC = StreamCodec.composite(

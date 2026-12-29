@@ -8,7 +8,7 @@ import java.util.function.UnaryOperator;
 
 import io.github._5thlayer.groundworks.PlacementPlan;
 import io.github._5thlayer.groundworks.Placements;
-import io.github._5thlayer.groundworks.StretchToggle;
+import io.github._5thlayer.groundworks.Stretches;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -141,8 +141,7 @@ final class VanillaCompanionTests {
     /** Four doors east from the start: each planned door names its upper half, and the click lays four whole doors. */
     private static void stretchOfDoors(GameTestHelper helper) {
         ListeningPlayer player = holding(helper, Blocks.OAK_DOOR, new BlockPos(0, 1, 0));
-        StretchToggle.set(player, true);
-        clickAt(helper, player, START, true);
+        pressStretch(helper, player, START);
         BlockPos end = START.east(3);
         PlacementPlan plan = planAt(helper, player, end);
         if (plan == null || plan.isRefused() || plan.blocks().size() != 4) {
@@ -159,7 +158,7 @@ final class VanillaCompanionTests {
             helper.fail("the plan lays " + plan.blocks() + " with Companions " + plan.companions()
                     + ", not four doors with their upper halves", end);
         }
-        clickAt(helper, player, end, false);
+        clickAt(helper, player, end);
         expectStanding(helper, plan.blocks());
         expectStanding(helper, expected);
         expected.forEach(upper -> expectEmptyAbove(helper, upper.pos()));
@@ -183,7 +182,7 @@ final class VanillaCompanionTests {
         if (!plan.companions().equals(expected)) {
             helper.fail("the plan's Companions are " + plan.companions() + ", expected " + expected, aimed);
         }
-        clickAt(helper, player, aimed, false);
+        clickAt(helper, player, aimed);
         expectStanding(helper, plan.blocks());
         expectStanding(helper, expected);
         expectEmptyAbove(helper, absolute.above());
@@ -226,15 +225,14 @@ final class VanillaCompanionTests {
         return Placements.planFor(player.level(), player, InteractionHand.MAIN_HAND, player.getMainHandItem(), onTop(helper, aim));
     }
 
-    private static void clickAt(GameTestHelper helper, ListeningPlayer player, BlockPos aim) {
-        clickAt(helper, player, aim, false);
+    /** Presses the Stretch's key aimed at the top of {@code pos}. */
+    private static void pressStretch(GameTestHelper helper, ListeningPlayer player, BlockPos pos) {
+        Stretches.press(player, onTop(helper, pos));
     }
 
-    private static void clickAt(GameTestHelper helper, ListeningPlayer player, BlockPos aim, boolean sneaking) {
-        player.setShiftKeyDown(sneaking);
+    private static void clickAt(GameTestHelper helper, ListeningPlayer player, BlockPos aim) {
         player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
                 onTop(helper, aim));
-        player.setShiftKeyDown(false);
     }
 
     private static BlockHitResult onTop(GameTestHelper helper, BlockPos pos) {

@@ -53,7 +53,7 @@ public interface Refusal {
          * guarded by a protection mod through the place event, which only the click asks.
          */
         MAY_NOT_BUILD,
-        /** A sneak-click while a Column is drawn: a Column has no anchors between its ends (ADR 0006). */
+        /** A press of the Stretch's key while a Column is drawn: a Column has no anchors between its ends (ADR 0006). */
         NO_ANCHOR_IN_A_COLUMN,
     }
 

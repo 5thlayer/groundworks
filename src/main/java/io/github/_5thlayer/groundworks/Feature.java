@@ -12,8 +12,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The features that plan a click on a block, in the order they take it: a sheet's Blueprint, a Stretch being drawn or
- * started, then an Assembly, then a Fast Replace. The click and the Placement Preview walk this one
+ * The features that plan a click on a block, in the order they take it: a sheet's Blueprint, a Stretch being
+ * drawn, then an Assembly, then a Fast Replace. The click and the Placement Preview walk this one
  * order, so the feature a click carries out is the one whose plan the preview drew. A click none of
  * them takes places as the item would, and the preview draws its Vanilla Plan, if any.
  *
@@ -40,7 +40,7 @@ enum Feature {
         @Override
         @Nullable Claim claim(Level level, @Nullable Player player, InteractionHand hand, ItemStack stack,
                 BlockHitResult hit) {
-            return Stretches.takesClick(level, player, hand, stack)
+            return Stretches.takesClick(level, hand, stack)
                     ? new Claim(this, Stretches.planFor(level, player, stack, hit))
                     : null;
         }
@@ -84,7 +84,7 @@ enum Feature {
 
     /**
      * A feature's take on a click, and what it would lay: {@code null} where it lays nothing, as a
-     * sneak-click storing a Stretch's start lays nothing, and the preview draws the start instead.
+     * sneak-click storing a sheet's Corner lays nothing.
      */
     record Claim(Feature feature, @Nullable PlacementPlan plan) {
     }

@@ -17,7 +17,6 @@ import io.github._5thlayer.groundworks.Raise;
 import io.github._5thlayer.groundworks.Refusal;
 import io.github._5thlayer.groundworks.Rotate;
 import io.github._5thlayer.groundworks.StoredStretch;
-import io.github._5thlayer.groundworks.StretchToggle;
 import io.github._5thlayer.groundworks.Stretches;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,9 +37,8 @@ import org.jspecify.annotations.Nullable;
  * The Stretch on the tests' own stretch-able item, whose legs are a {@linkplain LineOfArrows line
  * of arrows} and whose rise climbs straight up in place. Every click goes through the server
  * player's own {@code useItemOn} and {@code useItem}, so through the events Groundworks answers,
- * and every press through {@link Raise#press} or {@link Rotate#press}, as the keys' payloads do.
- * The preview's markers are checked by hand, but for the start a sneak-click would store, whose
- * look the marker draws.
+ * and every press through {@link Stretches#press}, {@link Raise#press} or {@link Rotate#press}, as
+ * the keys' payloads do. The preview's markers are checked by hand.
  *
  * <p>Each stretch starts on the floor at {@link #START}, looking east, and so lays from one block
  * above it, and each end is aimed at the floor's top.
@@ -86,25 +84,18 @@ final class StretchTests {
         tests.test("laying_resets_the_stored_stretch_and_the_height", 20, StretchTests::layingResets);
         tests.test("clearing_resets_the_stored_stretch_and_the_height_and_keeps_the_turn", 20, StretchTests::clearingResets);
         tests.test("with_no_stretch_stored_a_click_places_one_block_as_planned", 20, StretchTests::single);
-        tests.test("rotate_then_a_sneak_click_stores_a_start_looking_a_quarter_clockwise_and_uses_up_the_turn", 20,
+        tests.test("rotate_then_a_press_stores_a_start_looking_a_quarter_clockwise_and_uses_up_the_turn", 20,
                 StretchTests::rotatedStart);
-        tests.test("reverse_rotate_then_a_sneak_click_stores_a_start_looking_a_quarter_back", 20,
+        tests.test("reverse_rotate_then_a_press_stores_a_start_looking_a_quarter_back", 20,
                 StretchTests::reverseRotatedStart);
         tests.test("rotate_with_a_start_stored_leaves_the_stretch_alone_and_turns_the_next_start", 20,
                 StretchTests::rotateWithAStartStored);
     }
 
-    /** The start drawn before the sneak-click, the start it stores, and the stretch laid, all run south. */
+    /** The start a press stores and the stretch laid both run south. */
     private static void rotatedStart(GameTestHelper helper) {
         ListeningPlayer player = holding(helper, 16);
-        // Sneaking, as the sneak-click that stores the start will: the press turns that start.
-        player.setShiftKeyDown(true);
         Rotate.press(player, onTop(helper, START), false);
-        StoredStretch drawn = Stretches.startedAt(player.level(), player, player.getMainHandItem(), onTop(helper, START));
-        player.setShiftKeyDown(false);
-        if (drawn == null || drawn.look() != Direction.SOUTH) {
-            helper.fail("the start drawn before the sneak-click was " + drawn + ", not looking south");
-        }
         start(helper, player);
         expectStartLooking(helper, player, Direction.SOUTH);
         expectTurn(helper, player, QuarterTurn.NONE);
@@ -117,10 +108,8 @@ final class StretchTests {
     private static void reverseRotatedStart(GameTestHelper helper) {
         ListeningPlayer player = holding(helper, 16);
         BlockPos start = new BlockPos(1, 0, 5);
-        player.setShiftKeyDown(true);
         Rotate.press(player, onTop(helper, start), true);
-        player.setShiftKeyDown(false);
-        click(helper, player, start, true);
+        pressStretch(helper, player, start);
         expectStartLooking(helper, player, Direction.NORTH);
         expectTurn(helper, player, QuarterTurn.NONE);
         helper.succeed();
@@ -142,7 +131,7 @@ final class StretchTests {
         List<BlockPos> laid = layAsPlanned(helper, player, end);
         expectLaid(helper, laid, line(1, 5, 1, 2));
         expectTurn(helper, player, QuarterTurn.of(1));
-        click(helper, player, new BlockPos(7, 0, 2), true);
+        pressStretch(helper, player, new BlockPos(7, 0, 2));
         expectStartLooking(helper, player, Direction.SOUTH);
         expectTurn(helper, player, QuarterTurn.NONE);
         helper.succeed();
@@ -187,7 +176,7 @@ final class StretchTests {
         ListeningPlayer player = holding(helper, 32);
         start(helper, player);
         press(player, 2);
-        click(helper, player, new BlockPos(4, 0, 2), true);
+        pressStretch(helper, player, new BlockPos(4, 0, 2));
         StoredStretch stored = player.getMainHandItem().get(Groundworks.STRETCH.get());
         if (stored == null || !stored.anchorPositions().equals(List.of(helper.absolutePos(new BlockPos(4, 3, 2))))
                 || !Raise.heightOf(player, player.getMainHandItem()).equals(Height.NONE)) {
@@ -217,11 +206,11 @@ final class StretchTests {
         if (plan == null || !(plan.refusal() instanceof Refusal.At at) || !at.pos().equals(helper.absolutePos(wall))) {
             helper.fail("the plan was " + plan + ", not refused at the wall", wall);
         }
-        click(helper, player, top, true);
-        click(helper, player, top, false);
+        pressStretch(helper, player, top);
+        click(helper, player, top);
         expectNothingLaidOrCharged(helper, player, 16, line(1, 4, 1, 2));
         if (!player.getMainHandItem().get(Groundworks.STRETCH.get()).anchors().isEmpty()) {
-            helper.fail("a refused sneak-click stored an anchor");
+            helper.fail("a refused press stored an anchor");
         }
         if (!player.heard.equals(List.of("message.groundworks.stretch_started", "message.groundworks.gametest_blocked",
                 "message.groundworks.gametest_blocked"))) {
@@ -252,14 +241,14 @@ final class StretchTests {
             helper.setBlock(new BlockPos(4, 1, z), Blocks.STONE);
         }
         ListeningPlayer player = holding(helper, 16);
-        click(helper, player, new BlockPos(1, 0, 4), true);
+        pressStretch(helper, player, new BlockPos(1, 0, 4));
         BlockPos end = new BlockPos(6, 0, 4);
         PlacementPlan plan = plan(helper, player, end);
         Refusal wall = new Refusal.At(LineOfArrows.Blocked.BLOCKED, helper.absolutePos(new BlockPos(4, 1, 4)));
         if (plan == null || !wall.equals(plan.refusal())) {
             helper.fail("the plan was " + plan + ", not refused at the wall on the line", end);
         }
-        click(helper, player, end, false);
+        click(helper, player, end);
         expectNothingLaidOrCharged(helper, player, 16, List.of());
         expectLaid(helper, List.of(), List.of());
         helper.succeed();
@@ -268,10 +257,10 @@ final class StretchTests {
     private static void behindTheLook(GameTestHelper helper) {
         ListeningPlayer player = holding(helper, 16);
         BlockPos start = new BlockPos(4, 0, 2);
-        click(helper, player, start, true);
+        pressStretch(helper, player, start);
         BlockPos behind = new BlockPos(2, 0, 2);
         expectRefused(helper, player, behind, Refusal.Stretch.BEHIND_THE_LOOK);
-        click(helper, player, behind, false);
+        click(helper, player, behind);
         expectNothingLaidOrCharged(helper, player, 16, line(2, 4, 1, 2));
         helper.succeed();
     }
@@ -281,7 +270,7 @@ final class StretchTests {
         start(helper, player);
         BlockPos end = new BlockPos(5, 0, 2);
         expectRefused(helper, player, end, Refusal.Stretch.NOT_ENOUGH_ITEMS);
-        click(helper, player, end, false);
+        click(helper, player, end);
         expectNothingLaidOrCharged(helper, player, 4, line(1, 5, 1, 2));
         helper.succeed();
     }
@@ -292,7 +281,7 @@ final class StretchTests {
         player.setGameMode(GameType.ADVENTURE);
         BlockPos end = new BlockPos(5, 0, 2);
         expectRefused(helper, player, end, Refusal.Stretch.MAY_NOT_BUILD);
-        click(helper, player, end, false);
+        click(helper, player, end);
         expectNothingLaidOrCharged(helper, player, 16, line(1, 5, 1, 2));
         helper.succeed();
     }
@@ -317,7 +306,7 @@ final class StretchTests {
                     last.getZ() + 0.5);
             border.setSize(100);
             expectRefused(helper, player, end, Refusal.Stretch.MAY_NOT_BUILD);
-            click(helper, player, end, false);
+            click(helper, player, end);
         } finally {
             border.setCenter(centerX, centerZ);
             border.setSize(size);
@@ -341,7 +330,7 @@ final class StretchTests {
             if (plan == null || plan.isRefused()) {
                 helper.fail("the plan was " + plan + ", not drawn accepted", end);
             }
-            click(helper, player, end, false);
+            click(helper, player, end);
         } finally {
             RotateInPlaceTests.CLAIMED.remove(claimed);
         }
@@ -395,7 +384,7 @@ final class StretchTests {
         start(helper, player);
         BlockPos end = new BlockPos(5, 0, 2);
         expectRefused(helper, player, end, Refusal.Stretch.NO_ROOM_TO_RETURN);
-        click(helper, player, end, false);
+        click(helper, player, end);
         expectNothingLaidOrCharged(helper, player, 16, List.of(new BlockPos(1, 1, 2), new BlockPos(2, 1, 2)));
         if (!helper.getBlockState(replaced).is(LineOfArrows.REPLACED)) {
             helper.fail("the refused stretch replaced the light blue terracotta with " + helper.getBlockState(replaced), replaced);
@@ -468,9 +457,9 @@ final class StretchTests {
     private static void layingResets(GameTestHelper helper) {
         ListeningPlayer player = holding(helper, 16);
         start(helper, player);
-        click(helper, player, new BlockPos(3, 0, 2), true);
+        pressStretch(helper, player, new BlockPos(3, 0, 2));
         press(player, 1);
-        click(helper, player, new BlockPos(3, 0, 5), false);
+        click(helper, player, new BlockPos(3, 0, 5));
         expectReset(helper, player);
         helper.succeed();
     }
@@ -481,9 +470,7 @@ final class StretchTests {
         start(helper, player);
         press(player, 1);
         Rotate.press(player, null, false);
-        player.setShiftKeyDown(true);
-        player.gameMode.useItem(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
-        player.setShiftKeyDown(false);
+        Stretches.press(player, null);
         expectReset(helper, player);
         expectTurn(helper, player, QuarterTurn.of(1));
         if (!player.heard.getLast().equals("message.groundworks.stretch_cleared")) {
@@ -497,7 +484,7 @@ final class StretchTests {
         ListeningPlayer player = holding(helper, 16);
         BlockPos floor = new BlockPos(4, 0, 4);
         PlacementPlan plan = plan(helper, player, floor);
-        click(helper, player, floor, false);
+        click(helper, player, floor);
         BlockPos placed = helper.absolutePos(floor.above());
         if (plan == null || !plan.blocks().equals(List.of(new PlacementPlan.Placed(placed, LineOfArrows.pointing(Direction.EAST))))
                 || !helper.getBlockState(floor.above()).equals(LineOfArrows.pointing(Direction.EAST))) {
@@ -520,7 +507,7 @@ final class StretchTests {
         if (plan == null || plan.isRefused()) {
             helper.fail("the plan was " + plan, floor);
         }
-        click(helper, player, floor, false);
+        click(helper, player, floor);
         List<BlockPos> laid = new ArrayList<>();
         for (PlacementPlan.Placed placed : plan.blocks()) {
             BlockState there = helper.getLevel().getBlockState(placed.pos());
@@ -607,18 +594,21 @@ final class StretchTests {
     }
 
     private static void start(GameTestHelper helper, ListeningPlayer player) {
-        click(helper, player, START, true);
+        pressStretch(helper, player, START);
     }
 
     private static @Nullable PlacementPlan plan(GameTestHelper helper, ListeningPlayer player, BlockPos pos) {
         return Placements.planFor(player.level(), player, InteractionHand.MAIN_HAND, player.getMainHandItem(), onTop(helper, pos));
     }
 
-    private static void click(GameTestHelper helper, ListeningPlayer player, BlockPos pos, boolean sneaking) {
-        player.setShiftKeyDown(sneaking);
+    /** Presses the Stretch's key aimed at the top of {@code pos}. */
+    private static void pressStretch(GameTestHelper helper, ListeningPlayer player, BlockPos pos) {
+        Stretches.press(player, onTop(helper, pos));
+    }
+
+    private static void click(GameTestHelper helper, ListeningPlayer player, BlockPos pos) {
         player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
                 onTop(helper, pos));
-        player.setShiftKeyDown(false);
     }
 
     /** Presses Raise {@code height} times, or Lower as many times if it is negative. */
@@ -634,7 +624,6 @@ final class StretchTests {
 
     private static ListeningPlayer holdingIn(GameTestHelper helper, int hotbarSlot, int count) {
         ListeningPlayer player = new ListeningPlayer(helper, new BlockPos(0, 1, 0));
-        StretchToggle.set(player, true);
         player.getInventory().setSelectedSlot(hotbarSlot);
         player.setYRot(Direction.EAST.toYRot());
         player.setYHeadRot(Direction.EAST.toYRot());

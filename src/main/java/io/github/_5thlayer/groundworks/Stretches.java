@@ -45,18 +45,16 @@ import org.jspecify.annotations.Nullable;
  * The {@link LegBuilder}s are registered here, and Groundworks runs the gesture for every
  * stretch-able item alike.
  *
- * <p>A sneak-click with no start stored stores the start where the aim would place, at the held
- * height, and the look turned by the held turn, using both up. A sneak-click with a start stored
- * adds an anchor where the stretch would end, freezing the height into the leg ending there; a
- * refused stretch stores nothing, and an anchor at the same spot as the last is ignored. A click
- * lays the stretch. An item that stretches as a {@link Column} draws one instead of legs, as
- * {@link Column#drawn} has it, its length the height held since the start, and a sneak-click while
- * one is drawn is refused. A sneak-use in the air clears it. Laying and clearing reset the height, and
+ * <p>The Stretch's own key starts one, so sneaking while placing stays vanilla's (ADR 0015). A {@linkplain
+ * #press press} with no start stored stores the start where the aim would place, at the held height,
+ * and the look turned by the held turn, using both up. A press with a start stored adds an anchor
+ * where the stretch would end, freezing the height into the leg ending there; a refused stretch
+ * stores nothing, and an anchor at the same spot as the last is ignored. A press in the air clears
+ * the stretch. A click, sneaking or not, lays it. An item that stretches as a {@link Column} draws
+ * one instead of legs, as {@link Column#drawn} has it, its length the height held since the start,
+ * and a press at a block while one is drawn is refused. Laying and clearing reset the height, and
  * leave a turn pressed since the start for the next one. A click with nothing stored passes on, so
  * the item keeps its own placement. A stretch stored in another dimension is no stretch.
- *
- * <p>All of it is each player's to switch, off until they do ({@link StretchToggle}, ADR 0015). For
- * a player who has it off no click is the Stretch's, and a stretch stored on the stack is paused.
  *
  * <p>The aim picks only where an anchor lies seen from above; the stretch's height there is the
  * start's and each leg's rise before it (ADR 0004). The route is {@link StretchRoute}'s, and each
@@ -72,6 +70,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Stretches {
 
+    /** The Stretch's key, which the client registers and the messages name as the player has it bound. */
+    public static final String KEY = "key.groundworks.stretch";
+
     static final String STARTED = "message.groundworks.stretch_started";
     static final String COLUMN_STARTED = "message.groundworks.column_started";
     static final String ANCHORED = "message.groundworks.stretch_anchored";
@@ -79,7 +80,7 @@ public final class Stretches {
 
     private static final List<LegBuilder> BUILDERS = new CopyOnWriteArrayList<>();
 
-    /** The stretch stored on the held stack, in any dimension, drawn or paused. */
+    /** The held stack's stretch being drawn, in any dimension. */
     private static final HeldValue<StoredStretch> STRETCH = new HeldValue<>(() -> Groundworks.STRETCH.get(), null);
 
     private Stretches() {
@@ -116,52 +117,14 @@ public final class Stretches {
         return builder != null && builder.claimsColumn(item) && !builder.claims(item);
     }
 
-    /**
-     * The stretch stored on the stack, or {@code null} when none is, or it is in another dimension.
-     * Whether its holder is drawing it, or has it paused, is {@link #drawnBy}'s to say.
-     */
+    /** The stretch being drawn with the held stack, or {@code null} when none is, or it is in another dimension. */
     public static @Nullable StoredStretch storedOn(Level level, ItemStack stack) {
         StoredStretch stored = STRETCH.get(stack);
         return stored != null && stored.dimension().equals(level.dimension()) ? stored : null;
     }
 
-    /**
-     * The stretch this player is drawing with the held stack: the one {@linkplain #storedOn stored
-     * on it}, or {@code null} when none is, or while the player has the Stretch {@linkplain
-     * StretchToggle off}, which pauses it.
-     */
-    public static @Nullable StoredStretch drawnBy(Level level, @Nullable Player player, ItemStack stack) {
-        return StretchToggle.isOn(player) ? storedOn(level, stack) : null;
-    }
-
-    /**
-     * Where a sneak-click at this hit would store the start, at the height held, or {@code null}
-     * when it wouldn't: the player has the Stretch off or isn't sneaking, the stack doesn't stretch,
-     * or a stretch is already being drawn with it. Such a click places nothing, so it has no plan, and the
-     * preview draws the start instead, with the look it would store.
-     */
-    public static @Nullable BlockPos startAt(Level level, Player player, ItemStack stack, BlockHitResult hit) {
-        StoredStretch started = startedAt(level, player, stack, hit);
-        return started == null ? null : started.start();
-    }
-
-    /**
-     * The stretch a sneak-click at this hit would store, its start and its look turned by the held
-     * stack's {@linkplain Rotate#turnOf(ItemStack) turn}, or {@code null} when it wouldn't, as
-     * {@link #startAt} has it.
-     */
-    public static @Nullable StoredStretch startedAt(Level level, Player player, ItemStack stack, BlockHitResult hit) {
-        if (!StretchToggle.isOn(player) || !player.isShiftKeyDown() || builderOf(stack.getItem()) == null
-                || storedOn(level, stack) != null) {
-            return null;
-        }
-        return new StretchState(null, Raise.heightOf(player, stack), Rotate.turnOf(stack))
-                .started(level.dimension(), spotOf(level, player, stack, hit), player.getDirection())
-                .stored();
-    }
-
     private static StretchState stateOf(Level level, Player player, ItemStack stack) {
-        return new StretchState(drawnBy(level, player, stack), Raise.heightOf(player, stack), Rotate.turnOf(stack));
+        return new StretchState(storedOn(level, stack), Raise.heightOf(player, stack), Rotate.turnOf(stack));
     }
 
     /**
@@ -239,8 +202,7 @@ public final class Stretches {
     private static @Nullable Laying laying(Level level, @Nullable Player player, ItemStack stack, BlockHitResult hit) {
         Item item = stack.getItem();
         LegBuilder builder = builderOf(item);
-        StoredStretch stored = drawnBy(level, player, stack);
-        // A stretch is drawn only by a player, so there is one from here on.
+        StoredStretch stored = storedOn(level, stack);
         if (builder == null || stored == null) {
             return null;
         }
@@ -251,7 +213,7 @@ public final class Stretches {
         List<BlockPos> ends = new ArrayList<>(stored.anchorPositions());
         List<Integer> rises = new ArrayList<>(stored.anchors().stream().map(StoredStretch.Anchor::rise).toList());
         ends.add(spotOf(level, player, stack, hit));
-        rises.add(Raise.heightOf(player, stack).blocks());
+        rises.add(player == null ? 0 : Raise.heightOf(player, stack).blocks());
         Refusal refusal = null;
         boolean reachesEnd = true;
         List<List<Leg.Column>> route = StretchRoute.legs(stored.start(), stored.look(), ends);
@@ -270,7 +232,7 @@ public final class Stretches {
 
         List<PlacementPlan> legs = new ArrayList<>();
         for (Leg leg : Leg.ofStretch(stored.start(), route, rises, reachesEnd)) {
-            legs.add(Detours.plan(leg, player.blockPosition(),
+            legs.add(Detours.plan(leg, player == null ? null : player.blockPosition(),
                     detour -> builder.build(level, item, detour)));
         }
         return charged(level, player, item, merged(legs, refusal));
@@ -325,13 +287,13 @@ public final class Stretches {
      * The Column a click at this hit would lay, or {@code null} when the stretch draws legs: its
      * start, the held height as its length, and the start's look (ADR 0006).
      */
-    private static @Nullable Column columnOf(Level level, Player player, ItemStack stack,
+    private static @Nullable Column columnOf(Level level, @Nullable Player player, ItemStack stack,
             LegBuilder builder, StoredStretch stored, BlockHitResult hit) {
         if (!builder.claimsColumn(stack.getItem()) || !Column.drawn(builder.claims(stack.getItem()),
                 stored.anchors().isEmpty(), stored.start(), spotOf(level, player, stack, hit))) {
             return null;
         }
-        return new Column(stored.start(), Raise.heightOf(player, stack).blocks(), stored.look());
+        return new Column(stored.start(), player == null ? 0 : Raise.heightOf(player, stack).blocks(), stored.look());
     }
 
     /** The stretch's plan, charged one held item for each block, refused in the laying's order. */
@@ -359,89 +321,76 @@ public final class Stretches {
                 : hit.getBlockPos().relative(hit.getDirection());
     }
 
-    /** What a click on a block does, by whether it sneaks and whether a stretch is being drawn. */
-    enum Click {
-        START,
-        ANCHOR,
-        LAY,
-        PASS;
-
-        static Click of(boolean sneaking, boolean stored) {
-            if (sneaking) {
-                return stored ? ANCHOR : START;
+    /**
+     * A press of the Stretch's key, decided on the server: a start or an anchor stored at the hit, or
+     * with no hit, the stretch being drawn cleared, and its height with it, but not the turn. It
+     * reads the main hand's stack, the hand the preview draws, and does nothing with one that doesn't
+     * stretch. The key's payload checks that the player reaches the hit, as vanilla does a click's.
+     */
+    public static void press(Player player, @Nullable BlockHitResult hit) {
+        ItemStack held = player.getMainHandItem();
+        if (builderOf(held.getItem()) == null) {
+            return;
+        }
+        Level level = player.level();
+        StretchState state = stateOf(level, player, held);
+        if (hit == null) {
+            if (STRETCH.get(held) != null) {
+                store(held, state.reset());
+                Laying.tell(player, Component.translatable(CLEARED));
             }
-            return stored ? LAY : PASS;
+        } else if (state.stored() == null) {
+            store(held, state.started(level.dimension(), spotOf(level, player, held, hit), player.getDirection()));
+            Laying.tell(player, stretchesOnlyAsColumn(held.getItem())
+                    ? Component.translatable(COLUMN_STARTED, Component.keybind(KEY))
+                    : Component.translatable(STARTED, Component.keybind(KEY), Component.keybind(KEY)));
+        } else {
+            anchor(level, player, held, state, hit);
+        }
+    }
+
+    private static void anchor(Level level, Player player, ItemStack held, StretchState state, BlockHitResult hit) {
+        if (columnOf(level, player, held, builderOf(held.getItem()), state.stored(), hit) != null) {
+            Laying.tell(player, message(held, Refusal.Stretch.NO_ANCHOR_IN_A_COLUMN));
+            return;
+        }
+        StretchState anchored = state.anchored(spotOf(level, player, held, hit));
+        if (anchored == state) {
+            return;
+        }
+        PlacementPlan plan = laying(level, player, held, hit).plan();
+        if (plan.isRefused()) {
+            Laying.tell(player, message(held, plan.refusal()));
+        } else {
+            store(held, anchored);
+            Laying.tell(player, Component.translatable(ANCHORED));
         }
     }
 
     /**
-     * Whether a click on a block with this stack is the Stretch's: by a player who has it on, with
-     * the main hand, a stack that stretches, and a sneak, storing a start or an anchor, or a stretch being drawn.
+     * Whether a click on a block with this stack is the Stretch's: with the main hand, a stack that
+     * stretches and a stretch being drawn with it, whether or not the player sneaks.
      */
-    static boolean takesClick(Level level, @Nullable Player player, InteractionHand hand, ItemStack stack) {
-        return StretchToggle.isOn(player) && hand == InteractionHand.MAIN_HAND && builderOf(stack.getItem()) != null
-                && Click.of(player.isShiftKeyDown(), storedOn(level, stack) != null) != Click.PASS;
+    static boolean takesClick(Level level, InteractionHand hand, ItemStack stack) {
+        return hand == InteractionHand.MAIN_HAND && builderOf(stack.getItem()) != null && storedOn(level, stack) != null;
     }
 
     /**
-     * A click on a block with the main hand, or PASS where the Stretch has nothing to say and the
-     * click goes on as it would. The main hand only, since that is the hand the preview draws.
+     * A click on a block with the main hand, which lays the stretch being drawn, or PASS where none
+     * is and the click goes on as it would. The main hand only, since that is the hand the preview
+     * draws.
      */
     static InteractionResult useOn(Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
         Level level = player.level();
-        if (!takesClick(level, player, hand, held)) {
+        if (!takesClick(level, hand, held)) {
             return InteractionResult.PASS;
         }
-        StretchState state = stateOf(level, player, held);
-        Click click = Click.of(player.isShiftKeyDown(), state.stored() != null);
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
-        }
-        switch (click) {
-            case START -> {
-                store(held, state.started(level.dimension(), spotOf(level, player, held, hit), player.getDirection()));
-                Laying.tell(player, Component.translatable(stretchesOnlyAsColumn(held.getItem()) ? COLUMN_STARTED : STARTED));
-            }
-            case ANCHOR -> {
-                if (columnOf(level, player, held, builderOf(held.getItem()), state.stored(), hit) != null) {
-                    Laying.tell(player, message(held, Refusal.Stretch.NO_ANCHOR_IN_A_COLUMN));
-                    break;
-                }
-                StretchState anchored = state.anchored(spotOf(level, player, held, hit));
-                if (anchored == state) {
-                    break;
-                }
-                PlacementPlan plan = laying(level, player, held, hit).plan();
-                if (plan.isRefused()) {
-                    Laying.tell(player, message(held, plan.refusal()));
-                } else {
-                    store(held, anchored);
-                    Laying.tell(player, Component.translatable(ANCHORED));
-                }
-            }
-            default -> {
-                Laying laying = laying(level, player, held, hit);
-                laying.carryOut(level, player, refusal -> message(held, refusal),
-                        () -> lay(laying, level, held, player, state.reset()));
-            }
-        }
-        return InteractionResult.SUCCESS;
-    }
-
-    /**
-     * A use in the air: a sneak clears the stretch being drawn, and its height with it, but not the
-     * turn. A paused stretch is left alone.
-     */
-    static InteractionResult use(Player player, InteractionHand hand) {
-        ItemStack held = player.getItemInHand(hand);
-        if (!StretchToggle.isOn(player) || hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown()
-                || builderOf(held.getItem()) == null || STRETCH.get(held) == null) {
-            return InteractionResult.PASS;
-        }
-        if (!player.level().isClientSide()) {
-            store(held, stateOf(player.level(), player, held).reset());
-            Laying.tell(player, Component.translatable(CLEARED));
+        if (!level.isClientSide()) {
+            StretchState state = stateOf(level, player, held);
+            Laying laying = laying(level, player, held, hit);
+            laying.carryOut(level, player, refusal -> message(held, refusal),
+                    () -> lay(laying, level, held, player, state.reset()));
         }
         return InteractionResult.SUCCESS;
     }
