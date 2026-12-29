@@ -20,7 +20,8 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * The client half: the Placement Preview, which has no toggle and no state beyond its own cache,
  * the Dismantle's preview, which takes the frame before any Consumer's Takeover, the Stretch's
- * markers, a blank sheet's Corner and Selection and a sheet's tooltip, and the keys for Rotate, for Raise and Lower, for Next Choice, and for Undo Paste.
+ * markers, a blank sheet's Corner and Selection and a sheet's tooltip, and the keys for Rotate, for Raise and Lower, for Next Choice, for Undo Paste,
+ * and for the Stretch.
  */
 @Mod(value = Groundworks.MOD_ID, dist = Dist.CLIENT)
 public final class GroundworksClient {
@@ -40,6 +41,8 @@ public final class GroundworksClient {
         NeoForge.EVENT_BUS.addListener(RotateKeys::onClientTick);
         modBus.addListener(RaiseKeys::onRegisterKeys);
         NeoForge.EVENT_BUS.addListener(RaiseKeys::onClientTick);
+        modBus.addListener(StretchKeys::onRegisterKeys);
+        NeoForge.EVENT_BUS.addListener(StretchKeys::onClientTick);
         modBus.addListener(NextChoiceKeys::onRegisterKeys);
         NeoForge.EVENT_BUS.addListener(NextChoiceKeys::onClientTick);
         modBus.addListener(UndoPasteKeys::onRegisterKeys);

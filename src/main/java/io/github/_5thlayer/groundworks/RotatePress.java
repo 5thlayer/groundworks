@@ -79,10 +79,10 @@ final class RotatePress {
         QuarterTurn turn();
 
         /**
-         * Whether the turn is a Stretch's start's: one is stored, or a sneak-click here would store
-         * one. Its preview is the stretch's, which the turn leaves alone, so the turn goes unchecked.
+         * Whether a Stretch's start is stored. The preview is then the stretch's, which the turn leaves
+         * alone, being for the next start or placement, so the turn goes unchecked.
          */
-        boolean turnsAStart();
+        boolean hasAStretchStored();
 
         /** The plan drawn at the aim with the stack turned this way, or {@code null} where none is drawn. */
         @Nullable
@@ -122,7 +122,7 @@ final class RotatePress {
      */
     private static <S, P> Outcome<S> turnedPlan(Held<P> held, boolean reverse) {
         QuarterTurn turn = held.turn();
-        if (held.turnsAStart()) {
+        if (held.hasAStretchStored()) {
             return new PlanTurned<>(step(turn, reverse));
         }
         P drawn = held.planWith(turn);

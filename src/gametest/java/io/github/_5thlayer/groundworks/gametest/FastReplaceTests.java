@@ -14,6 +14,7 @@ import io.github._5thlayer.groundworks.Raise;
 import io.github._5thlayer.groundworks.QuarterTurn;
 import io.github._5thlayer.groundworks.Refusal;
 import io.github._5thlayer.groundworks.Rotate;
+import io.github._5thlayer.groundworks.Stretches;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -414,12 +415,9 @@ final class FastReplaceTests {
     private static void stretchStartStored(GameTestHelper helper) {
         helper.setBlock(AIMED, Blocks.PINK_GLAZED_TERRACOTTA);
         ListeningPlayer player = holding(helper, new ItemStack(GroundworksGameTests.STRETCHES_ARROWS.get(), 16));
-        player.setShiftKeyDown(true);
-        player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
-                onTop(helper, new BlockPos(1, 0, 4)));
-        player.setShiftKeyDown(false);
+        Stretches.press(player, onTop(helper, new BlockPos(1, 0, 4)));
         if (!player.getMainHandItem().has(Groundworks.STRETCH.get())) {
-            helper.fail("the sneak-click stored no stretch start");
+            helper.fail("the press stored no stretch start");
         }
         PlacementPlan plan = plan(helper, player);
         if (plan != null && plan.replaces().equals(List.of(helper.absolutePos(AIMED)))) {

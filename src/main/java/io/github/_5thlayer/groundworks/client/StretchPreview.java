@@ -14,8 +14,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
@@ -25,9 +23,8 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
  * Marker, so they stay whatever the aim while the player looks for the end. The stretch itself is
  * the Placement Preview's, as the plan a click would lay.
  *
- * <p>Before one is, while the player sneaks, the start a sneak-click would store is drawn the same
- * way at the aim, with the look turned by Rotate, so the way the stretch will run is seen before it
- * starts.
+ * <p>Before one is, nothing is drawn for the start a press would store: the Placement Preview shows
+ * the held block at the aim, and the start is outlined as soon as it is stored.
  *
  * <p>For an item that stretches only as a Column, the arrow stands on the start's face toward the
  * player instead, pointing up, or down once the height held is lowered, since the column grows that
@@ -47,18 +44,11 @@ final class StretchPreview {
         if (Stretches.builderOf(stack.getItem()) == null) {
             return;
         }
-        SubmitCustomGeometryEvent geometry = event.getGeometry();
         StoredStretch stored = Stretches.storedOn(event.getLevel(), stack);
         if (stored == null) {
-            StoredStretch started = event.getHitResult() instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
-                    ? Stretches.startedAt(event.getLevel(), event.getPlayer(), stack, hit)
-                    : null;
-            if (started != null) {
-                Outline.draw(geometry, List.of(started.start()), COLOUR);
-                arrow(geometry, started.start(), started.look(), stack, false);
-            }
             return;
         }
+        SubmitCustomGeometryEvent geometry = event.getGeometry();
         Outline.draw(geometry, stored.anchorPositions(), COLOUR);
         Outline.draw(geometry, List.of(stored.start()), COLOUR);
         arrow(geometry, stored.start(), stored.look(), stack, Raise.heightOf(event.getPlayer(), stack).blocks() < 0);

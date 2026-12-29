@@ -96,8 +96,8 @@ public final class Placements {
      * <p>It is the plan of the {@linkplain Feature feature} that takes the click, in the one order the click
      * walks as well: a {@linkplain Stretches Stretch} being drawn with the main hand's stack, a held
      * {@linkplain Assemblies Key}'s Assembly, or a {@linkplain FastReplace Fast Replace}, each drawn
-     * whether or not the item is. A sneak-click that would store a stretch's start places nothing,
-     * so it has no plan.
+     * whether or not the item is. A click that lays nothing, as one storing a sheet's Corner, has no
+     * plan.
      */
     @Nullable
     public static PlacementPlan planFor(Level level, @Nullable Player player, InteractionHand hand,

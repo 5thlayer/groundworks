@@ -174,6 +174,7 @@ public final class GroundworksGameTests {
         SideFaceRotateTests.register(tests);
         RaiseTests.register(tests);
         StretchTests.register(tests);
+        StretchKeyTests.register(tests);
         VanillaStretchTests.register(tests);
         StretchReplaceTests.register(tests);
         DismantleTests.register(tests);

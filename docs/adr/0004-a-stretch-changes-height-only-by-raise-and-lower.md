@@ -14,7 +14,7 @@ ADR 0002 moved the **Stretch** into Groundworks and ruled that Groundworks never
 - **The end anchor must be aimed at the leg's height, or be refused.** Rejected. An elevated line could never end in mid-air.
 - **The item chooses where a leg climbs,** given two anchors at any heights. Rejected. Each item would grow its own rules for the same gesture, and the player could not predict the climb from the keys pressed.
 - **Keep following the ground,** as Beltworks' stretch does today. Already rejected by ADR 0002 and Beltworks' ADR 0011.
-- **Sneak-scroll or modifier-scroll.** Rejected. Sneak already means "anchor" in the stretch, and modifier-scroll is commonly claimed by other mods. None of the three repositories handles the scroll wheel.
+- **Sneak-scroll or modifier-scroll.** Rejected. Sneak already meant "anchor" in the stretch (until ADR 0015 gave the stretch a key of its own), and modifier-scroll is commonly claimed by other mods. None of the three repositories handles the scroll wheel.
 - **`F` and `V`.** Rejected, because `F` is vanilla's swap-to-offhand, and NeoForge can't make one in-game key fire only one of two bindings. `G` and `B` keep the same pairing and are unbound in vanilla.
 - **Raise and Lower on stretches only.** Rejected. A player should be able to choose a single placement's height too, and one rule scoped by the preview is the one Rotate the Plan already follows.
 - **Refuse detour ties,** as the Dismantle's shortest path does. Rejected. A block on a straight leg always ties, so detours would almost never happen.

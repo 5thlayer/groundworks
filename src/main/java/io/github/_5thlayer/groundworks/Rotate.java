@@ -146,7 +146,7 @@ public final class Rotate {
      * unloaded block would load its chunk.
      */
     public static void press(Player player, @Nullable BlockHitResult hit, boolean reverse) {
-        BlockHitResult reached = hit == null || !mayReach(player, hit) ? null : hit;
+        BlockHitResult reached = hit == null || !player.mayBuild() || !reaches(player, hit) ? null : hit;
         ItemStack held = player.getMainHandItem();
         switch (RotatePress.decide(isRotatable(player, held) ? new HeldInWorld(player, held, reached) : null, reverse,
                 reached == null ? null : new AimedInWorld(player, reached.getBlockPos(), reverse))) {
@@ -172,13 +172,13 @@ public final class Rotate {
     }
 
     /** Within reach, as a click's is, and landing on the block it names, as vanilla asks of a click's hit. */
-    private static boolean mayReach(Player player, BlockHitResult hit) {
+    static boolean reaches(Player player, BlockHitResult hit) {
         Level level = player.level();
         BlockPos pos = hit.getBlockPos();
         Vec3 offset = hit.getLocation().subtract(Vec3.atCenterOf(pos));
         return Math.abs(offset.x) < HIT_FROM_CENTRE && Math.abs(offset.y) < HIT_FROM_CENTRE
                 && Math.abs(offset.z) < HIT_FROM_CENTRE
-                && player.mayBuild() && level.isLoaded(pos) && player.isWithinBlockInteractionRange(pos, 1.0)
+                && level.isLoaded(pos) && player.isWithinBlockInteractionRange(pos, 1.0)
                 && level.mayInteract(player, pos);
     }
 
@@ -195,10 +195,8 @@ public final class Rotate {
         }
 
         @Override
-        public boolean turnsAStart() {
-            Level level = player.level();
-            return Stretches.storedOn(level, stack) != null
-                    || hit != null && Stretches.startAt(level, player, stack, hit) != null;
+        public boolean hasAStretchStored() {
+            return Stretches.storedOn(player.level(), stack) != null;
         }
 
         @Override

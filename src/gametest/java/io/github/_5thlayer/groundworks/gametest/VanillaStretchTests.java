@@ -119,7 +119,7 @@ final class VanillaStretchTests {
         start(helper, player);
         BlockPos end = new BlockPos(5, 0, 4);
         List<BlockPos> planned = plannedPositions(helper, player, end);
-        click(helper, player, end, false);
+        click(helper, player, end);
         Map<BlockPos, Direction> expected = Map.of(
                 new BlockPos(1, 1, 2), Direction.EAST, new BlockPos(2, 1, 2), Direction.EAST,
                 new BlockPos(3, 1, 2), Direction.EAST, new BlockPos(4, 1, 2), Direction.EAST,
@@ -154,7 +154,7 @@ final class VanillaStretchTests {
         if (plan.blocks().stream().anyMatch(placed -> placed.pos().equals(helper.absolutePos(standing)))) {
             helper.fail("the plan redrew the block already standing", standing);
         }
-        click(helper, player, end, false);
+        click(helper, player, end);
         for (PlacementPlan.Placed placed : plan.blocks()) {
             BlockState laid = helper.getLevel().getBlockState(placed.pos());
             if (!laid.equals(placed.state())) {
@@ -197,7 +197,7 @@ final class VanillaStretchTests {
         ListeningPlayer player = holding(helper, block, 16);
         start(helper, player);
         expectPlannedWhereLaid(helper, plannedPositions(helper, player, END_EAST), LINE_EAST);
-        click(helper, player, END_EAST, false);
+        click(helper, player, END_EAST);
         expectHeld(helper, player, 16 - LINE_EAST.size());
     }
 
@@ -209,11 +209,11 @@ final class VanillaStretchTests {
         ListeningPlayer player = holding(helper, Blocks.LADDER, 16);
         start(helper, player);
         press(player, 3);
-        click(helper, player, new BlockPos(3, 0, 5), true);
+        pressStretch(helper, player, new BlockPos(3, 0, 5));
         if (Stretches.storedOn(player.level(), player.getMainHandItem()).anchors().size() != 0) {
-            helper.fail("a sneak-click added an anchor to a column");
+            helper.fail("a press added an anchor to a column");
         }
-        click(helper, player, START, false);
+        click(helper, player, START);
         for (int y = 1; y <= 4; y++) {
             BlockState laid = helper.getBlockState(new BlockPos(1, y, 2));
             if (!laid.is(Blocks.LADDER) || laid.getValue(LadderBlock.FACING) != Direction.WEST) {
@@ -234,7 +234,7 @@ final class VanillaStretchTests {
         if (plan == null || !(plan.refusal() instanceof Refusal.At at) || !at.pos().equals(helper.absolutePos(new BlockPos(1, 2, 2)))) {
             helper.fail("expected the column refused at the gap, the plan was " + plan);
         }
-        click(helper, player, START, false);
+        click(helper, player, START);
         helper.assertBlockNotPresent(Blocks.LADDER, new BlockPos(1, 1, 2));
         expectHeld(helper, player, 16);
         helper.succeed();
@@ -246,7 +246,7 @@ final class VanillaStretchTests {
         player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).setBaseValue(2.0);
         start(helper, player);
         press(player, 3);
-        click(helper, player, START, false);
+        click(helper, player, START);
         for (int y = 1; y <= 4; y++) {
             BlockState laid = helper.getBlockState(new BlockPos(1, y, 2));
             if (!laid.is(Blocks.IRON_CHAIN) || laid.getValue(ChainBlock.AXIS) != Direction.Axis.Y) {
@@ -261,7 +261,7 @@ final class VanillaStretchTests {
     private static void tellsEachBlockPlaced(GameTestHelper helper) {
         ListeningPlayer player = holding(helper, GroundworksGameTests.TELLS_PLACED.get(), 16);
         start(helper, player);
-        click(helper, player, new BlockPos(5, 0, 2), false);
+        click(helper, player, new BlockPos(5, 0, 2));
         for (int x = 1; x <= 5; x++) {
             BlockPos pos = new BlockPos(x, 1, 2);
             helper.assertBlockPresent(GroundworksGameTests.TELLS_PLACED.get(), pos);
@@ -288,7 +288,7 @@ final class VanillaStretchTests {
             if (plan == null || plan.isRefused()) {
                 helper.fail("the plan was " + plan + ", not drawn accepted");
             }
-            click(helper, player, START, false);
+            click(helper, player, START);
         } finally {
             RotateInPlaceTests.CLAIMED.remove(claimed);
         }
@@ -306,7 +306,7 @@ final class VanillaStretchTests {
         ListeningPlayer player = holding(helper, Blocks.OAK_STAIRS, 16);
         start(helper, player);
         press(player, 2);
-        click(helper, player, new BlockPos(5, 0, 2), false);
+        click(helper, player, new BlockPos(5, 0, 2));
         for (BlockPos pos : List.of(new BlockPos(1, 1, 2), new BlockPos(2, 2, 2), new BlockPos(3, 3, 2),
                 new BlockPos(4, 3, 2), new BlockPos(5, 3, 2))) {
             expectStair(helper, pos, Direction.EAST);
@@ -320,7 +320,7 @@ final class VanillaStretchTests {
         player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).setBaseValue(2.0);
         start(helper, player);
         press(player, 3);
-        click(helper, player, new BlockPos(5, 0, 2), false);
+        click(helper, player, new BlockPos(5, 0, 2));
         for (BlockPos pos : List.of(new BlockPos(1, 1, 2), new BlockPos(2, 2, 2), new BlockPos(3, 3, 2),
                 new BlockPos(4, 4, 2), new BlockPos(5, 4, 2))) {
             expectStair(helper, pos, Direction.EAST);
@@ -349,7 +349,7 @@ final class VanillaStretchTests {
         press(player, 2);
         start(helper, player);
         press(player, -2);
-        click(helper, player, new BlockPos(5, 0, 2), false);
+        click(helper, player, new BlockPos(5, 0, 2));
         expectStair(helper, new BlockPos(1, 3, 2), Direction.WEST);
         expectStair(helper, new BlockPos(2, 2, 2), Direction.WEST);
         expectStair(helper, new BlockPos(3, 1, 2), Direction.WEST);
@@ -366,7 +366,7 @@ final class VanillaStretchTests {
         ListeningPlayer player = holding(helper, Blocks.RAIL, 16);
         start(helper, player);
         press(player, 1);
-        click(helper, player, new BlockPos(5, 1, 2), false);
+        click(helper, player, new BlockPos(5, 1, 2));
         expectRail(helper, new BlockPos(1, 1, 2), RailShape.ASCENDING_EAST);
         for (int x = 2; x <= 5; x++) {
             expectRail(helper, new BlockPos(x, 2, 2), RailShape.EAST_WEST);
@@ -383,7 +383,7 @@ final class VanillaStretchTests {
         if (plan == null || !(plan.refusal() instanceof Refusal.At at) || at.reason() != Refusal.Vanilla.VANILLA) {
             helper.fail("the plan was " + plan + ", not refused where vanilla refuses a rail", end);
         }
-        click(helper, player, end, false);
+        click(helper, player, end);
         for (int x = 1; x <= 5; x++) {
             for (int y = 1; y <= 2; y++) {
                 if (helper.getBlockState(new BlockPos(x, y, 2)).is(Blocks.RAIL)) {
@@ -395,7 +395,7 @@ final class VanillaStretchTests {
         helper.succeed();
     }
 
-    /** With stairs out of the tag, a sneak-click stores no start and places a stair as vanilla does. */
+    /** With stairs out of the tag, a press stores no start, and a click places a stair as vanilla does. */
     private static void takenOutOfTheTag(GameTestHelper helper) {
         if (Stretches.builderOf(Blocks.OAK_STAIRS.asItem()) != null) {
             helper.fail("stairs still stretch with #minecraft:stairs taken out of the tag");
@@ -403,8 +403,9 @@ final class VanillaStretchTests {
         ListeningPlayer player = holding(helper, Blocks.OAK_STAIRS, 16);
         start(helper, player);
         if (player.getMainHandItem().has(Groundworks.STRETCH.get())) {
-            helper.fail("a sneak-click stored a stretch's start");
+            helper.fail("a press stored a stretch's start");
         }
+        click(helper, player, START);
         expectStair(helper, START.above(), Direction.EAST);
         helper.succeed();
     }
@@ -472,18 +473,21 @@ final class VanillaStretchTests {
     }
 
     private static void start(GameTestHelper helper, ListeningPlayer player) {
-        click(helper, player, START, true);
+        pressStretch(helper, player, START);
     }
 
     private static @Nullable PlacementPlan plan(GameTestHelper helper, ListeningPlayer player, BlockPos pos) {
         return Placements.planFor(player.level(), player, InteractionHand.MAIN_HAND, player.getMainHandItem(), onTop(helper, pos));
     }
 
-    private static void click(GameTestHelper helper, ListeningPlayer player, BlockPos pos, boolean sneaking) {
-        player.setShiftKeyDown(sneaking);
+    /** Presses the Stretch's key aimed at the top of {@code pos}. */
+    private static void pressStretch(GameTestHelper helper, ListeningPlayer player, BlockPos pos) {
+        Stretches.press(player, onTop(helper, pos));
+    }
+
+    private static void click(GameTestHelper helper, ListeningPlayer player, BlockPos pos) {
         player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
                 onTop(helper, pos));
-        player.setShiftKeyDown(false);
     }
 
     /** Presses Raise {@code height} times, or Lower as many times if it is negative. */

@@ -66,7 +66,7 @@ class RotatePressTest {
      * A stand-in held stack: its turn, and the plan drawn with each turn, by quarters, {@code null}
      * where none is drawn, those in {@code refused} drawn red.
      */
-    private record Held(QuarterTurn turn, boolean turnsAStart, List<@Nullable String> plans, Set<String> refused)
+    private record Held(QuarterTurn turn, boolean hasAStretchStored, List<@Nullable String> plans, Set<String> refused)
             implements RotatePress.Held<String> {
 
         /** A furnace's: each turn draws its own plan. */
@@ -85,7 +85,7 @@ class RotatePressTest {
         }
 
         Held refusing(String... plans) {
-            return new Held(turn, turnsAStart, this.plans, Set.of(plans));
+            return new Held(turn, hasAStretchStored, this.plans, Set.of(plans));
         }
 
         Held turningAStart() {

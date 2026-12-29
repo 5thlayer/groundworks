@@ -99,12 +99,4 @@ class StretchStateTest {
                 new StoredStretch.Anchor(5, 0, 2), new StoredStretch.Anchor(5, 5, -3));
         assertEquals(List.of(new BlockPos(5, 66, 0), new BlockPos(5, 63, 5)), stored.anchorPositions());
     }
-
-    @Test
-    void aSneakClickStartsOrAnchorsAndAClickLaysOrPassesOn() {
-        assertEquals(Stretches.Click.START, Stretches.Click.of(true, false));
-        assertEquals(Stretches.Click.ANCHOR, Stretches.Click.of(true, true));
-        assertEquals(Stretches.Click.LAY, Stretches.Click.of(false, true));
-        assertEquals(Stretches.Click.PASS, Stretches.Click.of(false, false));
-    }
 }

@@ -25,8 +25,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * The library's common half. The plan and the opt-in are plain types, asked on both sides; the
  * {@linkplain Dismantles Dismantle} keeps its start on the held stack and answers the clicks, and
  * {@link Rotate} keeps its turn there and {@link Raise} its height, each answering its keys'
- * payload; the {@linkplain Stretches Stretch} keeps the stretch being drawn there and answers the
- * clicks too. The {@linkplain VanillaConsumer vanilla Consumer} makes its statements here, read from
+ * payload; the {@linkplain Stretches Stretch} keeps the stretch being drawn there and answers its
+ * key's payload and the clicks that lay it. The {@linkplain VanillaConsumer vanilla Consumer} makes its statements here, read from
  * a tag and the {@linkplain GroundworksConfig server config}. Every {@linkplain FootprintPartBlock
  * footprint part} forwards its capabilities to its origin from here. The drawing and the keys are {@code
  * client.GroundworksClient}. The game tests hook themselves in from the {@code gametest} source set,
@@ -97,6 +97,7 @@ public final class Groundworks {
         Blueprints.register(modBus);
         modBus.addListener(RotatePayload::register);
         modBus.addListener(RaisePayload::register);
+        modBus.addListener(StretchPayload::register);
         modBus.addListener(NextChoicePayload::register);
         modBus.addListener(UndoPastePayload::register);
         modBus.addListener(Footprint::forwardCapabilities);
@@ -120,9 +121,6 @@ public final class Groundworks {
         NeoForge.EVENT_BUS.addListener(Stretches::onBlockDrops);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PlayerInteractEvent.RightClickItem.class, event -> {
             InteractionResult result = Dismantles.use(event.getEntity(), event.getHand());
-            if (result == InteractionResult.PASS) {
-                result = Stretches.use(event.getEntity(), event.getHand());
-            }
             if (result == InteractionResult.PASS) {
                 result = Blueprints.use(event.getEntity(), event.getHand());
             }
