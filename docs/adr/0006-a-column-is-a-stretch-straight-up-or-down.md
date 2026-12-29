@@ -7,7 +7,7 @@ A **Leg** rises after its first anchor and then runs level, so a **Stretch** has
 - **Which items.** Items in a new tag, `groundworks:stretches_vertically`, stretch as a Column, whichever block the end is clicked on. It ships with ladders and chains; a pack adds modded vertical connecting blocks. An item in both stretch tags draws a Column when the end is clicked on the start's own column seen from above, and Legs anywhere else.
 - **Height only from Raise and Lower.** The player stores the start, sets the length with Raise or Lower, and clicks the start's column. The aim sets nothing else, so ADR 0004's rule that height comes only from Raise and Lower holds. The length is not capped by the player's reach, as other heights are, but only by the world's build height: a stretch is meant to reach past the player's arm. Legs' rises and single placements keep the reach cap.
 - **Placed with the start's look.** Every block takes the look stored with the start, turned by Rotate (ADR 0003), clicked on the block before it, the face the column grows toward. The item's vanilla placement does the rest, so a ladder faces off the wall its look finds and a chain stands upright. The start's own aimed face is not kept: a chain started on a wall's side would lie across its column.
-- **Alone and whole.** A Column has no anchors between its ends, so a sneak-click is refused, and it never joins level Legs. One block that cannot stand refuses the whole Column, as any Stretch is refused whole.
+- **Alone and whole.** A Column has no anchors between its ends, so a press that would add one is refused (a sneak-click until ADR 0015), and it never joins level Legs. One block that cannot stand refuses the whole Column, as any Stretch is refused whole.
 
 ## Considered Options
 
