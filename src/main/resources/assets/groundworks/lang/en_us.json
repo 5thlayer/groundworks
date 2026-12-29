@@ -14,6 +14,7 @@
   "message.groundworks.height_at_build_limit": "That is as far as the world goes.",
   "message.groundworks.stretch_started": "Stretch started. Press %s to add an anchor, click to lay it, or press %s in the air to clear it.",
   "message.groundworks.column_started": "Column started. Raise or Lower to set its height, click to lay it, or press %s in the air to clear it.",
+  "message.groundworks.stretch_out_of_reach": "That is out of your reach.",
   "message.groundworks.stretch_anchored": "Anchor added.",
   "message.groundworks.stretch_cleared": "Stretch cleared.",
   "message.groundworks.stretch_behind_the_look": "That is behind the way the stretch runs.",

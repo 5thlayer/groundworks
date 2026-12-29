@@ -195,7 +195,7 @@ public final class Rotate {
         }
 
         @Override
-        public boolean turnsAStart() {
+        public boolean hasAStretchStored() {
             return Stretches.storedOn(player.level(), stack) != null;
         }
 

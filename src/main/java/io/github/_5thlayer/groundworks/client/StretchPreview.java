@@ -23,8 +23,8 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
  * Marker, so they stay whatever the aim while the player looks for the end. The stretch itself is
  * the Placement Preview's, as the plan a click would lay.
  *
- * <p>Before one is, the block the Placement Preview draws at the aim is where a press would store the
- * start, so no marker is drawn for it.
+ * <p>Before one is, nothing is drawn for the start a press would store: the Placement Preview shows
+ * the held block at the aim, and the start is outlined as soon as it is stored.
  *
  * <p>For an item that stretches only as a Column, the arrow stands on the start's face toward the
  * player instead, pointing up, or down once the height held is lowered, since the column grows that

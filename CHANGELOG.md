@@ -6,7 +6,7 @@ From 0.5.0 each version has two sections: Players, what a player or pack develop
 
 ### Players
 
-- **Breaking**: a **Stretch** now starts with a key of its own, **Stretch**, `N` by default, instead of a sneak-click. Press it at a block to store the start, again to add an anchor, and in the air to clear the stretch; a click lays it as before. A sneak-click now places the block as vanilla does, so sneaking at an edge never starts a stretch. It holds for everything that stretches: ladders and chains, and other mods' items such as belts and pipes. The start is no longer outlined before it is stored, since the preview already draws the block there. A log on the ground can no longer be turned with Rotate before it starts a stretch: look the way it should run. (#89)
+- **Breaking**: a **Stretch** now starts with a key of its own, **Stretch**, `N` by default, instead of a sneak-click. Press it at a block to store the start, again to add an anchor, and in the air to clear the stretch; at a block out of reach, up to 16 blocks away, it only says so; a click lays it as before. A sneak-click now places the block as vanilla does, so sneaking at an edge never starts a stretch. It holds for everything that stretches: ladders and chains, and other mods' items such as belts and pipes. The start is no longer outlined before it is stored, since the preview already draws the held block at your aim. A log on the ground can no longer be turned with Rotate before it starts a stretch: look the way it should run. (#89)
 
 ### Consumers
 
